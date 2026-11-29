@@ -1,0 +1,23 @@
+digraph DeliveryClasses {
+    graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.22, ranksep=0.30, fontname="Times New Roman"];
+    node [shape=record, style=filled, fontname="Times New Roman", fontsize=14, color="#2F5597", fillcolor="#F0F5FB", margin="0.11,0.07"];
+    edge [fontname="Times New Roman", fontsize=12, color="#404B59", arrowsize=0.75];
+
+    check [label="{SelfCheck|+ main(String[]): void\l}"];
+    s [label="{DeliveryService|- factory: DeliveryPolicyFactory\l|+ calculate(DeliveryRequest): double\l+ addExpensiveType(DeliveryService, DeliveryRequest): DeliveryType\l}"];
+    f [label="{DeliveryPolicyFactory|+ get(DeliveryType): DeliveryPolicy\l}"];
+    p [label="{«interface»\nDeliveryPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    std [label="{StandardCourierPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    exp [label="{ExpressPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    pick [label="{PickupPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+
+    check -> s [label="uses", style=dashed, arrowhead=open];
+    s -> f [dir=both, arrowtail=odiamond, arrowhead=none, label="1"];
+    f -> p [label="creates", style=dashed, arrowhead=open];
+    s -> p [label="uses", style=dashed, arrowhead=open];
+    p -> std [dir=back, arrowtail=empty, arrowhead=none, style=dashed, label="implements"];
+    p -> exp [dir=back, arrowtail=empty, arrowhead=none, style=dashed, label="implements"];
+    p -> pick [dir=back, arrowtail=empty, arrowhead=none, style=dashed, label="implements"];
+
+    { rank=same; std; exp; pick; }
+}

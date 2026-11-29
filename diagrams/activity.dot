@@ -1,0 +1,62 @@
+digraph DeliveryActivity {
+    graph [rankdir=TB, newrank=true, bgcolor="white", pad=0.12, nodesep=0.26, ranksep=0.26, fontname="Times New Roman", fontsize=16];
+    node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=13, color="#2F5597", fillcolor="#F0F5FB", margin="0.12,0.07"];
+    edge [fontname="Times New Roman", fontsize=12, color="#404B59", arrowsize=0.65];
+
+    subgraph cluster_calculate {
+        label="Расчёт стоимости доставки";
+        color="#A7B5C6";
+        style="rounded";
+        start [label="Начало", shape=oval, fillcolor="#E2F0D9"];
+        n1 [label="Получить параметры доставки", shape=parallelogram];
+        n2 [label="Определить тип доставки"];
+        n3 [label="Получить DeliveryPolicy по типу\nчерез factory.get(type)"];
+        n4 [label="Проверить доступность\nчерез policy.supports(request)"];
+        n5 [label="Доставка\nвозможна?", shape=diamond, fillcolor="#FFF2CC"];
+        n6 [label="Вызвать policy.calculateCost(request)\nполиморфно"];
+        n7 [label="Вернуть стоимость"];
+        n8 [label="Выбросить\nIllegalArgumentException", fillcolor="#FCE4D6"];
+        end [label="Завершение", shape=oval, fillcolor="#E2F0D9"];
+        note [label="Вариант 23А\nДля EXPRESS минимум 500 руб.\nи надбавка 1% от суммы заказа", shape=note, style=filled, fillcolor="#FFFDF3", fontsize=11];
+
+        start -> n1 -> n2 -> n3 -> n4 -> n5;
+        n5 -> n6 [label="да"];
+        n5 -> n8 [label="нет"];
+        n6 -> n7 -> end;
+        n8 -> end;
+        n6 -> note [style=dashed, arrowhead=none];
+    }
+
+    subgraph cluster_expensive {
+        label="Поиск самого дорогого типа (23Б)";
+        color="#A7B5C6";
+        style="rounded";
+        b0 [label="Начало", shape=oval, fillcolor="#E2F0D9"];
+        b1 [label="Получить параметры исходного запроса\nи список значений DeliveryType"];
+        b2 [label="Есть следующий\nтип?", shape=diamond, fillcolor="#FFF2CC"];
+        b3 [label="Создать запрос с этим типом\nи получить политику через фабрику"];
+        b4 [label="Доставка\nвозможна?", shape=diamond, fillcolor="#FFF2CC"];
+        b5 [label="Рассчитать стоимость"];
+        b6 [label="Стоимость\nвыше максимума?", shape=diamond, fillcolor="#FFF2CC"];
+        b7 [label="Запомнить стоимость и тип"];
+        b8 [label="Вернуть тип с максимальной стоимостью"];
+        again [label="Следующий тип"];
+        b9 [label="Завершение", shape=oval, fillcolor="#E2F0D9"];
+
+        b0 -> b1 -> b2;
+        b2 -> b3 [label="да"];
+        b3 -> b4;
+        b4 -> b5 [label="да"];
+        b5 -> b6;
+        b6 -> b7 [label="да"];
+        b2 -> b8 [label="нет"];
+        b8 -> b9;
+        b4 -> again [label="нет"];
+        b6 -> again [label="нет"];
+        b7 -> again;
+        again:e -> b2:e [constraint=false];
+    }
+
+    { rank=same; start; b0; }
+    start -> b0 [style=invis, weight=0];
+}

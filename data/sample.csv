@@ -1,0 +1,13 @@
+type;distanceKm;weightKg;orderAmount;expected
+STANDARD;12;4.5;12000;OK:cost=600.0
+EXPRESS;5;1.2;4000;OK:cost=540.0
+PICKUP;0;10;8000;OK:cost=0.0
+STANDARD;5;1.0;500;OK:cost=500.0
+EXPRESS;20;5.0;10000;OK:cost=2100.0
+STANDARD;10;25;5000;SKIP:weight exceeds limit
+EXPRESS;5;15;3000;SKIP:weight exceeds limit
+# Вариант 23
+EXPRESS;2;1.0;2000;OK:cost=520.0
+EXPRESS;7;1.0;3000;OK:cost=730.0
+EXPRESS;12;10;6000;OK:cost=1260.0
+EXPRESS;12;12;1000;SKIP:weight exceeds limit
